@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌈 Translate Premium</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body{font-family:'Poppins',sans-serif}
+
+.home-btn{
+  position:fixed;
+  top:25px;
+  right:25px;
+  padding:10px 20px;
+  border-radius:30px;
+  text-decoration:none;
+  font-weight:600;
+  font-size:14px;
+  background:#000;              /* สีดำตอนปกติ */
+  color:white;
+  backdrop-filter:blur(10px);
+  box-shadow:0 10px 30px rgba(0,0,0,0.4);
+  transition:all 0.3s ease;
+  z-index:9999;
+}
+
+.home-btn:hover{
+  background:#555;              /* สีเทาตอน hover */
+  transform:translateY(-3px);
+  box-shadow:0 15px 40px rgba(0,0,0,0.6);
+}
+
+/* underline */
+.error-word{
+  text-decoration: underline wavy red;
+  font-weight:600;
+}
+
+/* PREMIUM WHITE POPUP */
+.popup-box{
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(18px);
+  border:1px solid rgba(0,0,0,.08);
+  box-shadow:0 20px 60px rgba(0,0,0,.15);
+  animation:slide .35s ease;
+}
+
+@keyframes slide{
+  from{transform:translateY(-40px);opacity:0}
+  to{transform:translateY(0);opacity:1}
+}
+</style>
+</head>
+
+<!-- แทนที่ส่วน background เดิม -->
+<div class="absolute inset-0 bg-cover bg-center -z-10"
+     style="background-image: url('background2.png');">
+</div>
+
+
+<body class="bg-gradient-to-r from-pink-100 via-purple-100 to-blue-100 min-h-screen flex items-center justify-center p-6">
+
+<a href="index.html" class="home-btn">🏠 Home</a>
+
+<div class="bg-white/30 backdrop-blur-xl rounded-3xl shadow-lg p-8 max-w-xl w-full">
+
+<h1 class="text-3xl font-bold text-center mb-6">🌈 Translate PRO</h1>
+
+<textarea id="inputText" rows="4"
+placeholder="พิมพ์ข้อความ..."
+class="w-full p-4 rounded-xl border bg-white mb-2"></textarea>
+
+<div id="spellCheck" class="text-sm mt-2 text-red-700"></div>
+
+<div class="flex gap-4 mb-4 mt-3">
+<select id="sourceLang" class="w-1/2 p-3 rounded-xl border bg-white">
+<option value="th">ไทย</option>
+<option value="en">English</option>
+<option value="zh-CN">中文</option>
+</select>
+
+<select id="targetLang" class="w-1/2 p-3 rounded-xl border bg-white">
+<option value="en">English</option>
+<option value="th">ไทย</option>
+<option value="zh-CN">中文</option>
+</select>
+</div>
+
+<button onclick="translateText()"
+class="w-full bg-red-600 text-white py-3 rounded-xl mb-4">
+🔁 แปลทันที
+</button>
+
+<div class="bg-white/40 rounded-xl p-4 mb-3">
+<p class="font-semibold">ผลลัพธ์</p>
+<p id="outputText" class="text-xl font-bold mt-2"></p>
+</div>
+
+<button onclick="speakText()"
+class="w-full bg-red-600 text-white py-3 rounded-xl">
+🔊 ฟังเสียง
+</button>
+
+</div>
+
+<!-- WHITE PREMIUM POPUP -->
+<div id="premiumPopup"
+class="fixed top-8 left-1/2 -translate-x-1/2 z-50 hidden">
+
+  <div class="popup-box px-6 py-4 rounded-2xl flex items-center gap-4">
+
+    <div class="text-red-500 text-2xl">⚠</div>
+
+    <div id="popupText" class="font-semibold text-gray-800"></div>
+
+    <button onclick="closePopup()"
+    class="ml-4 text-gray-400 hover:text-black text-xl">
+      ✕
+    </button>
+
+  </div>
+
+</div>
+
+<script>
+
+/* Dictionary */
+const dictionary=[
+"hello","world","science","computer","language","translate",
+"student","teacher","school","technology",
+"ประเทศไทย","วิทยาศาสตร์","คอมพิวเตอร์","ภาษา"
+];
+
+/* Distance */
+function levenshtein(a,b){
+  const m=Array.from({length:b.length+1},(_,i)=>[i]);
+  for(let j=0;j<=a.length;j++)m[0][j]=j;
+  for(let i=1;i<=b.length;i++){
+    for(let j=1;j<=a.length;j++){
+      m[i][j]=b[i-1]===a[j-1]?m[i-1][j-1]:
+      Math.min(m[i-1][j-1]+1,m[i][j-1]+1,m[i-1][j]+1);
+    }
+  }
+  return m[b.length][a.length];
+}
+
+function suggestTop3(input){
+  return dictionary.map(w=>({
+    w,d:levenshtein(input.toLowerCase(),w.toLowerCase())
+  })).sort((a,b)=>a.d-b.d)
+  .filter(x=>x.d<=3).slice(0,3).map(x=>x.w);
+}
+
+/* Spell Check */
+function checkSpelling(){
+  const input=inputText.value.trim();
+  if(!input){ spellCheck.innerHTML=""; return; }
+
+  const words=input.split(/\s+/);
+  let errors=[];
+
+  words.forEach(w=>{
+    if(!dictionary.includes(w.toLowerCase())){
+      const sug=suggestTop3(w);
+      if(sug.length>0) errors.push({w,sug});
+    }
+  });
+
+  if(errors.length===0){
+    spellCheck.innerHTML="";
+    return;
+  }
+
+  spellCheck.innerHTML="พบคำผิด:<br>"+errors.map(e=>
+    `<span class="error-word">${e.w}</span> → `+
+    e.sug.map(s=>`<span onclick="replaceWord('${e.w}','${s}')"
+    class="cursor-pointer underline text-blue-600">${s}</span>`).join(" ")
+  ).join("<br>");
+
+  showPopup("พบคำสะกดผิด "+errors.length+" คำ");
+}
+
+function replaceWord(oldW,newW){
+  inputText.value=inputText.value.replace(oldW,newW);
+  checkSpelling();
+}
+
+/* Popup */
+let timer;
+
+function showPopup(msg){
+  popupText.textContent=msg;
+  premiumPopup.classList.remove("hidden");
+
+  clearTimeout(timer);
+  timer=setTimeout(closePopup,3000);
+}
+
+function closePopup(){
+  premiumPopup.classList.add("hidden");
+}
+
+/* ===== GOOGLE TRANSLATE (แม่นจริง) ===== */
+async function translateText(){
+  const text=inputText.value.trim();
+  if(!text) return;
+
+  outputText.textContent="กำลังแปล...";
+
+  try{
+    const res=await fetch(
+      `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sourceLang.value}&tl=${targetLang.value}&dt=t&q=${encodeURIComponent(text)}`
+    );
+
+    const data=await res.json();
+
+    let translated="";
+    data[0].forEach(item=> translated+=item[0]);
+
+    outputText.textContent=translated;
+
+    if(!translated || translated.toLowerCase()===text.toLowerCase()){
+      showPopup("ผลลัพธ์อาจไม่ถูกต้อง");
+    }
+
+  }catch{
+    showPopup("ไม่สามารถเชื่อมต่อระบบแปลได้");
+  }
+}
+
+/* Voice */
+function speakText(){
+  const text=outputText.textContent;
+  if(!text) return;
+  const speech=new SpeechSynthesisUtterance(text);
+  speech.lang=targetLang.value;
+  speechSynthesis.speak(speech);
+}
+
+/* Events */
+inputText.addEventListener("input",checkSpelling);
+
+inputText.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.shiftKey){
+    e.preventDefault();
+    translateText();
+  }
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Members</title>
+
+<link rel="stylesheet" href="stylem.css">
+</head>
+
+<a href="index.html" class="home-btn">🏠 Home</a>
+
+<body>
+
+<div class="bg-image"></div>
+
+
+<!-- HEADER -->
+<div class="header">
+  <h1>MEMBERS</h1>
+</div>
+
+<!-- GRID -->
+<div class="grid">
+
+<!-- MEMBER CARD -->
+<div class="card" onclick="showModal('Kittiphat Inthanoo','Leader','Earth.jpg','_ktpnshzzz','Kittiphat.Inthanoo')">
+<img src="Earth.jpg"><div><h3>Kittiphat Inthanoo</h3><p>Leader</p></div></div>
+
+<div class="card" onclick="showModal('Korn Anantcharoenkit','Assistant','zon.jpg','zonbabybigboy','Korn.Anantcharoenkit')">
+<img src="zon.jpg"><div><h3>Korn Anantcharoenkit</h3><p>Assistant</p></div></div>
+
+<div class="card" onclick="showModal('Thanathip Nakkasem','Member','Jeep.jpg','jxep_09','Thanathip.Nakkasem')">
+<img src="Jeep.jpg"><div><h3>Thanathip Nakkasem</h3><p>Member</p></div></div>
+
+<div class="card" onclick="showModal('Koraphat Wongubol','Member','Tee.jpg','korxphat_tee','Koraphat.Wongubol')">
+<img src="Tee.jpg"><div><h3>Koraphat Wongubol</h3><p>Member</p></div></div>
+
+<div class="card" onclick="showModal('Panita Phiamalang','Member','nam.jpg','namnriu_','Panita.Phiamalang')">
+<img src="nam.jpg"><div><h3>Panita Phiamalang</h3><p>Member</p></div></div>
+
+<div class="card" onclick="showModal('Kittipoom Waksanthear','Member','boom.jpg','kittipoom_boom','Kittipoom.Waksanthear')">
+<img src="boom.jpg"><div><h3>Kittipoom Waksanthear</h3><p>Member</p></div></div>
+
+<div class="card" onclick="showModal('Tharachai Phumcharoenwatana','Member','base.jpg','tharachaii','')">
+<img src="base.jpg"><div><h3>Tharachai Phumcharoenwatana</h3><p>Member</p></div></div>
+
+</div>
+
+<!-- MODAL -->
+<div id="modal" class="modal hidden">
+  <div class="modal-box">
+
+    <img id="modal-img" class="modal-avatar">
+
+    <h2 id="modal-name"></h2>
+    <p id="modal-role"></p>
+
+    <div class="social-row">
+      <a id="modal-ig" target="_blank">
+        <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png">
+      </a>
+      <a id="modal-fb" target="_blank">
+        <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png">
+      </a>
+    </div>
+
+    <button onclick="closeModal()">CLOSE</button>
+
+  </div>
+</div>
+
+<script>
+function showModal(name, role, img, ig, fb){
+document.getElementById("modal").classList.remove("hidden");
+document.getElementById("modal-name").textContent=name;
+document.getElementById("modal-role").textContent=role;
+document.getElementById("modal-img").src=img;
+document.getElementById("modal-ig").href="https://instagram.com/"+ig;
+document.getElementById("modal-fb").href="https://facebook.com/"+fb;
+}
+
+function closeModal(){
+document.getElementById("modal").classList.add("hidden");
+}
+</script>
+
+</body>
+</html>

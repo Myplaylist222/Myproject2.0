@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>⚛️ Physical Science</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body{font-family:'Sarabun',sans-serif}
+
+.glass{
+ backdrop-filter:blur(18px);
+ background:rgba(255,255,255,.75);
+}
+
+.timerBar{
+ height:8px;
+ background:linear-gradient(90deg,#0005f3,#0066ff);
+ border-radius:10px;
+ transition:width 1s linear;
+}
+
+.choice-btn{
+ transition:.25s;
+}
+.choice-btn:hover{
+ transform:translateY(-6px) scale(1.06);
+ box-shadow:0 15px 35px rgba(99,102,241,.35);
+}
+
+.popup{
+ animation:pop .25s ease;
+}
+@keyframes pop{
+ from{transform:scale(.7);opacity:0}
+ to{transform:scale(1);opacity:1}
+}
+.home-btn{
+  position:fixed;
+  top:25px;
+  right:25px;
+  padding:10px 20px;
+  border-radius:30px;
+  text-decoration:none;
+  font-weight:600;
+  font-size:14px;
+  background:#000;              /* สีดำตอนปกติ */
+  color:white;
+  backdrop-filter:blur(10px);
+  box-shadow:0 10px 30px rgba(0,0,0,0.4);
+  transition:all 0.3s ease;
+  z-index:9999;
+}
+
+.home-btn:hover{
+  background:#555;              /* สีเทาตอน hover */
+  transform:translateY(-3px);
+  box-shadow:0 15px 40px rgba(0,0,0,0.6);
+}
+</style>
+</head>
+
+<!-- แทนที่ส่วน background เดิม -->
+<div class="absolute inset-0 bg-cover bg-center -z-10"
+     style="background-image: url('scie.jpg');">
+</div>
+
+
+<a href="index.html" class="home-btn">🏠 Home</a>
+
+<body class="bg-gradient-to-br from-indigo-200 via-white to-blue-300 min-h-screen flex items-center justify-center p-4">
+
+<div class="glass rounded-3xl shadow-2xl p-8 max-w-xl w-full text-center">
+
+<h1 class="text-3xl font-bold text-indigo-700">🧪 เกมทายสัญลักษณ์ธาตุ</h1>
+
+<div class="flex justify-between mt-4 text-sm">
+<div>ข้อ <span id="current">1</span>/20</div>
+<div>เวลา ⏱️ <span id="timeText">20</span></div>
+<div>คะแนน <span id="score">0</span></div>
+</div>
+
+<div class="w-full bg-gray-200 rounded-full mt-2">
+<div id="timerBar" class="timerBar" style="width:100%"></div>
+</div>
+
+<div class="bg-indigo-50 p-5 rounded-2xl mt-6">
+<p id="question" class="text-lg font-semibold"></p>
+</div>
+
+<div id="choices" class="grid grid-cols-2 gap-4 mt-6"></div>
+
+<!-- SUMMARY -->
+<div id="gameOver" class="hidden mt-6">
+
+<div class="glass rounded-3xl p-8 shadow-2xl">
+
+<h2 class="text-3xl font-bold mb-4">🎉 สรุปผลคะแนน</h2>
+
+<div id="rankText" class="text-6xl font-black mb-3"></div>
+
+<p class="text-xl font-semibold mb-5">
+ได้ <span id="finalScore"></span> / 20 คะแนน
+</p>
+
+<div class="w-full bg-gray-200 rounded-full h-4 mb-6">
+<div id="scoreBar" class="h-4 rounded-full transition-all duration-700"></div>
+</div>
+
+<!-- CORRECT -->
+<h3 class="font-bold text-green-600 mb-2">ข้อที่ตอบถูก</h3>
+<div id="correctList"
+class="bg-green-50 rounded-xl p-4 max-h-40 overflow-y-auto text-sm space-y-2 mb-6"></div>
+
+<!-- WRONG -->
+<h3 class="font-bold text-red-600 mb-2">ข้อที่ตอบผิด</h3>
+<div id="wrongList"
+class="bg-red-50 rounded-xl p-4 max-h-40 overflow-y-auto text-sm space-y-2"></div>
+
+<button onclick="restartGame()"
+class="mt-6 w-full py-3 bg-indigo-600 text-white rounded-xl font-semibold">
+🔄 เล่นใหม่
+</button>
+
+</div>
+</div>
+
+</div>
+
+<!-- POPUP -->
+<div id="popup" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center">
+
+<div class="glass popup rounded-3xl p-8 text-center shadow-2xl w-[350px]">
+
+<h2 id="popupTitle" class="text-3xl font-bold mb-3"></h2>
+<p id="popupText" class="text-lg mb-6"></p>
+
+<button onclick="closePopup()"
+class="px-6 py-3 rounded-xl bg-indigo-600 text-white font-semibold">
+ข้อต่อไป
+</button>
+
+</div>
+</div>
+
+<script>
+const elements=[{name:"Hydrogen",symbol:"H"},{name:"Helium",symbol:"He"},
+{name:"Carbon",symbol:"C"},{name:"Oxygen",symbol:"O"},
+{name:"Nitrogen",symbol:"N"},{name:"Sodium",symbol:"Na"},
+{name:"Chlorine",symbol:"Cl"},{name:"Iron",symbol:"Fe"},
+{name:"Gold",symbol:"Au"},{name:"Silver",symbol:"Ag"},
+{name:"Calcium",symbol:"Ca"},{name:"Potassium",symbol:"K"},
+{name:"Magnesium",symbol:"Mg"},{name:"Phosphorus",symbol:"P"},
+{name:"Sulfur",symbol:"S"},{name:"Zinc",symbol:"Zn"},
+{name:"Copper",symbol:"Cu"},{name:"Aluminum",symbol:"Al"},
+{name:"Boron",symbol:"B"},{name:"Fluorine",symbol:"F"},
+{name:"Iodine",symbol:"I"},{name:"Lithium",symbol:"Li"}];
+
+let q=0,score=0,correct="",pool=[];
+let timer=20,interval;
+let correctAnswers=[];
+let wrongAnswers=[];
+
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){
+  let j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+
+function startGame(){
+ pool=shuffle([...elements]).slice(0,20);
+ q=0;score=0;
+ correctAnswers=[];
+ wrongAnswers=[];
+ nextQuestion();
+}
+
+function nextQuestion(){
+
+ clearInterval(interval);
+
+ if(q>=20){
+ showSummary();
+ return;
+ }
+
+ const item=pool[q];
+ correct=item.symbol;
+
+ document.getElementById("question").textContent=
+ `ธาตุ "${item.name}" มีสัญลักษณ์อะไร?`;
+
+ document.getElementById("current").textContent=q+1;
+ document.getElementById("score").textContent=score;
+
+ const choices=shuffle([
+  correct,
+  ...shuffle(elements.filter(e=>e.symbol!==correct))
+  .slice(0,3).map(e=>e.symbol)
+ ]);
+
+ const cBox=document.getElementById("choices");
+ cBox.innerHTML="";
+
+ choices.forEach(c=>{
+  const btn=document.createElement("button");
+  btn.textContent=c;
+  btn.className="choice-btn bg-white py-3 rounded-xl shadow font-semibold";
+  btn.onclick=()=>answer(c,item.name);
+  cBox.appendChild(btn);
+ });
+
+ startTimer();
+ q++;
+}
+
+function startTimer(){
+ timer=20;
+ updateTimerUI();
+ interval=setInterval(()=>{
+  timer--;
+  updateTimerUI();
+  if(timer<=0){
+   clearInterval(interval);
+   wrongAnswers.push(`ข้อ ${q}: ${pool[q-1].name} → ${correct}`);
+   showPopup(false,`หมดเวลา! คำตอบคือ ${correct}`);
+  }
+ },1000);
+}
+
+function updateTimerUI(){
+ document.getElementById("timeText").textContent=timer;
+ document.getElementById("timerBar").style.width=(timer/20*100)+"%";
+}
+
+function answer(choice,name){
+ clearInterval(interval);
+
+ if(choice===correct){
+  score++;
+  correctAnswers.push(`ข้อ ${q}: ${name} → ${correct}`);
+  showPopup(true,"ตอบถูก!");
+ }else{
+  wrongAnswers.push(`ข้อ ${q}: ${name} → ${correct}`);
+  showPopup(false,`คำตอบคือ ${correct}`);
+ }
+
+ document.getElementById("score").textContent=score;
+}
+
+function showPopup(ok,text){
+ document.getElementById("popup").classList.remove("hidden");
+ document.getElementById("popupTitle").textContent=ok?"✅ ถูกต้อง!":"❌ ผิด!";
+ document.getElementById("popupTitle").className=`text-3xl font-bold mb-3 ${ok?"text-green-600":"text-red-600"}`;
+ document.getElementById("popupText").textContent=text;
+}
+
+function closePopup(){
+ document.getElementById("popup").classList.add("hidden");
+ nextQuestion();
+}
+
+function showSummary(){
+
+ document.getElementById("gameOver").classList.remove("hidden");
+ document.getElementById("finalScore").textContent=score;
+
+ let rank="",color="",barColor="";
+ if(score>=18){rank="🏆 S";color="text-yellow-500";barColor="bg-yellow-400";}
+ else if(score>=15){rank="⭐ A";color="text-green-500";barColor="bg-green-400";}
+ else if(score>=10){rank="👍 B";color="text-blue-500";barColor="bg-blue-400";}
+ else{rank="💀 C";color="text-red-500";barColor="bg-red-400";}
+
+ const rankEl=document.getElementById("rankText");
+ rankEl.textContent=rank;
+ rankEl.className=`text-6xl font-black mb-3 ${color}`;
+
+ const percent=(score/20)*100;
+ const bar=document.getElementById("scoreBar");
+ bar.style.width=percent+"%";
+ bar.className=`h-4 rounded-full transition-all duration-700 ${barColor}`;
+
+ document.getElementById("correctList").innerHTML=
+ correctAnswers.length ? correctAnswers.map(a=>`<div class="bg-white p-2 rounded shadow">✅ ${a}</div>`).join("") :
+ "<p class='text-gray-500'>ไม่มี</p>";
+
+ document.getElementById("wrongList").innerHTML=
+ wrongAnswers.length ? wrongAnswers.map(a=>`<div class="bg-white p-2 rounded shadow">❌ ${a}</div>`).join("") :
+ "<p class='text-gray-500'>ไม่มี</p>";
+}
+
+function restartGame(){
+ document.getElementById("gameOver").classList.add("hidden");
+ startGame();
+}
+
+startGame();
+</script>
+
+</body>
+</html>

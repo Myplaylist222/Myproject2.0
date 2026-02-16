@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧮 Calculator</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:url('match.jpg') no-repeat center center fixed;
+  background-size:cover;
+}
+
+/* Container */
+.wrapper{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:20px;
+}
+
+.home-btn{
+  position:fixed;
+  top:25px;
+  right:25px;
+  padding:10px 20px;
+  border-radius:30px;
+  text-decoration:none;
+  font-weight:600;
+  font-size:14px;
+  background:#000;              /* สีดำตอนปกติ */
+  color:white;
+  backdrop-filter:blur(10px);
+  box-shadow:0 10px 30px rgba(0,0,0,0.4);
+  transition:all 0.3s ease;
+  z-index:9999;
+}
+
+.home-btn:hover{
+  background:#555;              /* สีเทาตอน hover */
+  transform:translateY(-3px);
+  box-shadow:0 15px 40px rgba(0,0,0,0.6);
+}
+
+
+/* Calculator */
+.calculator{
+  width:420px;
+  padding:30px;
+  border-radius:30px;
+  background:rgba(255,255,255,0.25);
+  backdrop-filter:blur(30px);
+  border:1px solid rgba(255,255,255,0.4);
+  box-shadow:0 25px 70px rgba(0,0,0,0.4);
+  transition:0.4s ease;
+}
+
+#display{
+  width:100%;
+  height:75px;
+  border:none;
+  border-radius:20px;
+  padding:15px;
+  font-size:28px;
+  text-align:right;
+  background:rgba(255,255,255,0.45);
+  margin-bottom:20px;
+}
+
+.buttons{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+}
+
+button{
+  padding:16px;
+  border:none;
+  border-radius:18px;
+  font-size:17px;
+  font-weight:600;
+  cursor:pointer;
+  background:rgba(255,255,255,0.35);
+  transition:0.25s;
+}
+
+button:hover{
+  transform:translateY(-3px);
+  background:rgba(255,255,255,0.6);
+}
+
+.operator{color:#ff3b30}
+.equal{
+  background:linear-gradient(135deg,#ffffff,#000000);
+  color:white;
+}
+.delete{
+  background:linear-gradient(135deg,#5856d6,#af52de);
+  color:white;
+}
+
+.mode{
+  margin-top:18px;
+  width:100%;
+  background:#111;
+  color:white;
+  border-radius:18px;
+}
+
+.scientific{display:none}
+.scientific.show{display:block}
+
+.popup{
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:0 15px 50px rgba(0,0,0,0.3);
+  display:none;
+}
+.popup.show{display:block}
+/* ปุ่ม Home ลอยมุมขวาบน */
+.home-btn{
+  position:fixed;
+  top:25px;
+  right:25px;
+  padding:10px 20px;
+  border-radius:30px;
+  text-decoration:none;
+  font-weight:600;
+  font-size:14px;
+  background:#000;              /* สีดำตอนปกติ */
+  color:white;
+  backdrop-filter:blur(10px);
+  box-shadow:0 10px 30px rgba(0,0,0,0.4);
+  transition:all 0.3s ease;
+  z-index:9999;
+}
+
+.home-btn:hover{
+  background:#555;              /* สีเทาตอน hover */
+  transform:translateY(-3px);
+  box-shadow:0 15px 40px rgba(0,0,0,0.6);
+}
+
+
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+<a href="index.html" class="home-btn">🏠 Home</a>
+
+<div class="calculator">
+
+<input type="text" id="display" placeholder="0">
+
+<div class="buttons">
+
+<button class="scientific">sin</button>
+<button class="scientific">cos</button>
+<button class="scientific">tan</button>
+<button class="scientific">√</button>
+
+<button class="scientific">log</button>
+<button class="scientific">x²</button>
+<button class="scientific">^</button>
+<button class="scientific">π</button>
+
+<button class="delete">⌫</button>
+<button>(</button>
+<button>)</button>
+<button class="operator">÷</button>
+
+<button>7</button><button>8</button><button>9</button><button class="operator">×</button>
+<button>4</button><button>5</button><button>6</button><button class="operator">−</button>
+<button>1</button><button>2</button><button>3</button><button class="operator">+</button>
+<button>0</button><button>.</button><button class="equal">=</button>
+
+</div>
+
+<button class="mode" id="toggleMode">โหมดวิทยาศาสตร์</button>
+
+</div>
+</div>
+
+<div class="popup" id="popup">สูตรไม่ถูกต้อง</div>
+
+<script>
+const display=document.getElementById("display");
+const buttons=document.querySelectorAll(".buttons button");
+const popup=document.getElementById("popup");
+const toggleBtn=document.getElementById("toggleMode");
+const sciButtons=document.querySelectorAll(".scientific");
+
+toggleBtn.addEventListener("click",()=>{
+  sciButtons.forEach(btn=>btn.classList.toggle("show"));
+});
+
+function convertExpression(expr){
+  return expr
+    .replace(/÷/g,"/")
+    .replace(/×/g,"*")
+    .replace(/−/g,"-")
+    .replace(/π/g,"Math.PI")
+    .replace(/√/g,"Math.sqrt")
+    .replace(/sin/g,"Math.sin")
+    .replace(/cos/g,"Math.cos")
+    .replace(/tan/g,"Math.tan")
+    .replace(/log/g,"Math.log10")
+    .replace(/x²/g,"**2")
+    .replace(/\^/g,"**");
+}
+
+buttons.forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const val=btn.textContent;
+    if(val==="="){ calculate(); }
+    else if(val==="⌫"){ display.value=display.value.slice(0,-1); }
+    else{ display.value+=val; }
+  });
+});
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="Enter") calculate();
+  if(e.key==="Backspace") display.value=display.value.slice(0,-1);
+});
+
+function calculate(){
+  try{
+    const result=Function('"use strict";return ('+convertExpression(display.value)+')')();
+    if(isNaN(result)) throw "error";
+    display.value=result;
+  }catch{
+    popup.classList.add("show");
+    setTimeout(()=>popup.classList.remove("show"),1500);
+  }
+}
+</script>
+
+</body>
+</html>
