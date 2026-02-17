@@ -8,35 +8,71 @@
 <script src="https://cdn.tailwindcss.com"></script>
 
 <style>
-body{font-family:'Sarabun',sans-serif}
+body{
+  font-family:'Sarabun',sans-serif;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:1rem;
+
+  background:url('scie.jpg') no-repeat center center fixed;
+  background-size:cover;
+  position:relative;
+  color:white;
+}
+
+/* Purple Overlay */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:linear-gradient(
+    135deg,
+    rgba(30,0,60,0.85),
+    rgba(76,29,149,0.75),
+    rgba(139,92,246,0.65)
+  )
+}
 
 .glass{
- backdrop-filter:blur(18px);
- background:rgba(255,255,255,.75);
+  backdrop-filter:blur(25px);
+  background:rgba(139,92,246,0.15);
+  border:1px solid rgba(255,255,255,.2);
+  box-shadow:0 20px 60px rgba(139,92,246,.35);
 }
+
 
 .timerBar{
- height:8px;
- background:linear-gradient(90deg,#0005f3,#0066ff);
- border-radius:10px;
- transition:width 1s linear;
+  height:8px;
+  background:linear-gradient(90deg,#a855f7,#7c3aed);
+  border-radius:10px;
+  transition:width 1s linear;
 }
+
 
 .choice-btn{
- transition:.25s;
+  transition:.25s;
+  background:rgba(255,255,255,.15);
+  border:1px solid rgba(255,255,255,.25);
+  color:rgb(0, 0, 0);
 }
 .choice-btn:hover{
- transform:translateY(-6px) scale(1.06);
- box-shadow:0 15px 35px rgba(99,102,241,.35);
+  transform:translateY(-4px);
+  box-shadow:0 15px 35px rgba(99, 46, 151, 0.5);
+  background:rgba(167, 97, 236, 0.35);
 }
 
+
+/* Popup */
 .popup{
- animation:pop .25s ease;
+  animation:pop .25s ease;
 }
 @keyframes pop{
- from{transform:scale(.7);opacity:0}
- to{transform:scale(1);opacity:1}
+  from{transform:scale(.85);opacity:0}
+  to{transform:scale(1);opacity:1}
 }
+
 .home-btn{
   position:fixed;
   top:25px;
@@ -46,37 +82,30 @@ body{font-family:'Sarabun',sans-serif}
   text-decoration:none;
   font-weight:600;
   font-size:14px;
-  background:#000;              /* สีดำตอนปกติ */
+  background:rgba(168,85,247,.3);
   color:white;
-  backdrop-filter:blur(10px);
-  box-shadow:0 10px 30px rgba(0,0,0,0.4);
+  border:1px solid rgba(255,255,255,.2);
+  backdrop-filter:blur(15px);
+  box-shadow:0 10px 30px rgba(139,92,246,.4);
   transition:all 0.3s ease;
-  z-index:9999;
+}
+.home-btn:hover{
+  background:rgba(168,85,247,.6);
+  transform:translateY(-3px);
 }
 
-.home-btn:hover{
-  background:#555;              /* สีเทาตอน hover */
-  transform:translateY(-3px);
-  box-shadow:0 15px 40px rgba(0,0,0,0.6);
-}
 </style>
 </head>
 
-<!-- แทนที่ส่วน background เดิม -->
-<div class="absolute inset-0 bg-cover bg-center -z-10"
-     style="background-image: url('scie.jpg');">
-</div>
-
+<body class="min-h-screen flex items-center justify-center p-4">
 
 <a href="index.html" class="home-btn">🏠 Home</a>
 
-<body class="bg-gradient-to-br from-indigo-200 via-white to-blue-300 min-h-screen flex items-center justify-center p-4">
+<div class="glass rounded-3xl p-10 max-w-xl w-full text-center">
 
-<div class="glass rounded-3xl shadow-2xl p-8 max-w-xl w-full text-center">
+<h1 class="text-3xl font-bold text-white-800">🧪 เกมทายสัญลักษณ์ธาตุ</h1>
 
-<h1 class="text-3xl font-bold text-indigo-700">🧪 เกมทายสัญลักษณ์ธาตุ</h1>
-
-<div class="flex justify-between mt-4 text-sm">
+<div class="flex justify-between mt-4 text-sm text-white-600">
 <div>ข้อ <span id="current">1</span>/20</div>
 <div>เวลา ⏱️ <span id="timeText">20</span></div>
 <div>คะแนน <span id="score">0</span></div>
@@ -86,8 +115,8 @@ body{font-family:'Sarabun',sans-serif}
 <div id="timerBar" class="timerBar" style="width:100%"></div>
 </div>
 
-<div class="bg-indigo-50 p-5 rounded-2xl mt-6">
-<p id="question" class="text-lg font-semibold"></p>
+<div class="bg-gray-100 p-5 rounded-2xl mt-6">
+<p id="question" class="text-lg font-semibold text-gray-700"></p>
 </div>
 
 <div id="choices" class="grid grid-cols-2 gap-4 mt-6"></div>
@@ -95,32 +124,39 @@ body{font-family:'Sarabun',sans-serif}
 <!-- SUMMARY -->
 <div id="gameOver" class="hidden mt-6">
 
-<div class="glass rounded-3xl p-8 shadow-2xl">
+<div class="glass rounded-3xl p-8">
 
-<h2 class="text-3xl font-bold mb-4">🎉 สรุปผลคะแนน</h2>
+<h2 class="text-3xl font-bold mb-4 text-white-800">🎉 สรุปผลคะแนน</h2>
 
-<div id="rankText" class="text-6xl font-black mb-3"></div>
+<div id="rankText" class="text-6xl font-black mb-3 text-white-700"></div>
 
-<p class="text-xl font-semibold mb-5">
+<p class="text-xl font-semibold mb-5 text-white-700">
 ได้ <span id="finalScore"></span> / 20 คะแนน
 </p>
 
 <div class="w-full bg-gray-200 rounded-full h-4 mb-6">
-<div id="scoreBar" class="h-4 rounded-full transition-all duration-700"></div>
+<div id="scoreBar" class="h-4 rounded-full transition-all duration-700 bg-gray-600"></div>
 </div>
 
-<!-- CORRECT -->
-<h3 class="font-bold text-green-600 mb-2">ข้อที่ตอบถูก</h3>
-<div id="correctList"
-class="bg-green-50 rounded-xl p-4 max-h-40 overflow-y-auto text-sm space-y-2 mb-6"></div>
+<h3 class="font-bold text-white text-lg mb-2">
+  ✅ ข้อที่ตอบถูก
+</h3>
 
-<!-- WRONG -->
-<h3 class="font-bold text-red-600 mb-2">ข้อที่ตอบผิด</h3>
+<div id="correctList"
+class="bg-white/95 text-black rounded-2xl p-4 max-h-40 overflow-y-auto text-sm space-y-2 mb-6 shadow-xl backdrop-blur-md">
+</div>
+
+<h3 class="font-bold text-white text-lg mb-2">
+  ❌ ข้อที่ตอบผิด
+</h3>
+
 <div id="wrongList"
-class="bg-red-50 rounded-xl p-4 max-h-40 overflow-y-auto text-sm space-y-2"></div>
+class="bg-white/95 text-black rounded-2xl p-4 max-h-40 overflow-y-auto text-sm space-y-2 shadow-xl backdrop-blur-md">
+</div>
+
 
 <button onclick="restartGame()"
-class="mt-6 w-full py-3 bg-indigo-600 text-white rounded-xl font-semibold">
+class="mt-6 w-full py-3 bg-gray-800 text-white rounded-xl font-semibold hover:bg-gray-900 transition">
 🔄 เล่นใหม่
 </button>
 
@@ -132,18 +168,19 @@ class="mt-6 w-full py-3 bg-indigo-600 text-white rounded-xl font-semibold">
 <!-- POPUP -->
 <div id="popup" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center">
 
-<div class="glass popup rounded-3xl p-8 text-center shadow-2xl w-[350px]">
+<div class="glass popup rounded-3xl p-8 text-center w-[350px]">
 
-<h2 id="popupTitle" class="text-3xl font-bold mb-3"></h2>
-<p id="popupText" class="text-lg mb-6"></p>
+<h2 id="popupTitle" class="text-3xl font-bold mb-3 text-gray-800"></h2>
+<p id="popupText" class="text-lg mb-6 text-gray-600"></p>
 
 <button onclick="closePopup()"
-class="px-6 py-3 rounded-xl bg-indigo-600 text-white font-semibold">
+class="px-6 py-3 rounded-xl bg-gray-800 text-white font-semibold hover:bg-black transition">
 ข้อต่อไป
 </button>
 
 </div>
 </div>
+
 
 <script>
 const elements=[{name:"Hydrogen",symbol:"H"},{name:"Helium",symbol:"He"},

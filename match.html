@@ -3,32 +3,48 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🧮 Calculator</title>
+<title>Calculator 2.0</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-*{box-sizing:border-box}
+*{box-sizing:border-box;margin:0;padding:0}
 
 body{
-  margin:0;
   font-family:'Poppins',sans-serif;
   height:100vh;
   display:flex;
   justify-content:center;
   align-items:center;
+  color:white;
+
+  /* ใส่พื้นหลังของคุณ */
   background:url('match.jpg') no-repeat center center fixed;
   background-size:cover;
+  position:relative;
+  overflow:hidden;
 }
 
-/* Container */
-.wrapper{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:20px;
+/* Overlay ม่วงเข้มให้ดูพรีเมียม + อ่านง่าย */
+body::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(
+    135deg,
+    rgba(15,7,32,0.85),
+    rgba(46,16,101,0.75)
+  )
 }
 
+
+@keyframes bgMove{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* HOME BUTTON */
 .home-btn{
   position:fixed;
   top:25px;
@@ -38,131 +54,127 @@ body{
   text-decoration:none;
   font-weight:600;
   font-size:14px;
-  background:#000;              /* สีดำตอนปกติ */
+  background:rgba(168,85,247,.3);
+  backdrop-filter:blur(20px);
   color:white;
-  backdrop-filter:blur(10px);
-  box-shadow:0 10px 30px rgba(0,0,0,0.4);
-  transition:all 0.3s ease;
-  z-index:9999;
+  border:1px solid rgba(255,255,255,.2);
+  transition:.3s;
 }
-
 .home-btn:hover{
-  background:#555;              /* สีเทาตอน hover */
+  background:rgba(168,85,247,.6);
   transform:translateY(-3px);
-  box-shadow:0 15px 40px rgba(0,0,0,0.6);
 }
-
 
 /* Calculator */
 .calculator{
-  width:420px;
-  padding:30px;
-  border-radius:30px;
-  background:rgba(255,255,255,0.25);
-  backdrop-filter:blur(30px);
-  border:1px solid rgba(255,255,255,0.4);
-  box-shadow:0 25px 70px rgba(0,0,0,0.4);
-  transition:0.4s ease;
+  width:440px;
+  padding:35px;
+  border-radius:35px;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(40px);
+  border:1px solid rgba(168,85,247,.3);
+  box-shadow:0 0 100px rgba(168,85,247,.3);
+  transition:.4s;
 }
 
+/* Display */
 #display{
   width:100%;
-  height:75px;
+  height:80px;
   border:none;
   border-radius:20px;
-  padding:15px;
-  font-size:28px;
+  padding:20px;
+  font-size:30px;
   text-align:right;
-  background:rgba(255,255,255,0.45);
-  margin-bottom:20px;
+  background:rgba(168,85,247,.15);
+  color:white;
+  margin-bottom:25px;
 }
+#display:focus{outline:none}
 
+/* Buttons */
 .buttons{
   display:grid;
   grid-template-columns:repeat(4,1fr);
-  gap:14px;
+  gap:15px;
 }
 
 button{
-  padding:16px;
+  padding:18px;
   border:none;
-  border-radius:18px;
-  font-size:17px;
+  border-radius:20px;
+  font-size:18px;
   font-weight:600;
   cursor:pointer;
-  background:rgba(255,255,255,0.35);
-  transition:0.25s;
+  background:rgba(168,85,247,.15);
+  color:white;
+  transition:.25s;
 }
 
 button:hover{
-  transform:translateY(-3px);
-  background:rgba(255,255,255,0.6);
+  transform:translateY(-4px);
+  background:rgba(168,85,247,.35);
+  box-shadow:0 0 20px rgba(168,85,247,.6);
 }
 
-.operator{color:#ff3b30}
+.operator{
+  background:rgba(192,132,252,.3);
+}
+
 .equal{
-  background:linear-gradient(135deg,#ffffff,#000000);
-  color:white;
+  grid-column:span 2;
+  background:linear-gradient(135deg,#7c3aed,#a855f7);
 }
+
+.equal:hover{
+  box-shadow:0 0 30px rgba(168,85,247,1);
+}
+
 .delete{
-  background:linear-gradient(135deg,#5856d6,#af52de);
-  color:white;
+  background:rgba(239,68,68,.3);
 }
 
+.scientific{
+  display:none;
+}
+
+/* Scientific Toggle */
 .mode{
-  margin-top:18px;
+  margin-top:20px;
   width:100%;
-  background:#111;
+  padding:15px;
+  border-radius:20px;
+  background:linear-gradient(135deg,#6d28d9,#9333ea);
+  border:none;
   color:white;
-  border-radius:18px;
+  font-weight:600;
+  cursor:pointer;
+  transition:.3s;
+}
+.mode:hover{
+  transform:translateY(-3px);
+  box-shadow:0 0 25px rgba(168,85,247,.8);
 }
 
-.scientific{display:none}
-.scientific.show{display:block}
-
+/* Popup */
 .popup{
   position:fixed;
   top:50%;
   left:50%;
   transform:translate(-50%,-50%);
   background:white;
-  padding:25px;
-  border-radius:15px;
-  box-shadow:0 15px 50px rgba(0,0,0,0.3);
+  color:#4c1d95;
+  padding:25px 35px;
+  border-radius:20px;
+  box-shadow:0 20px 60px rgba(0,0,0,.3);
   display:none;
+  font-weight:600;
 }
 .popup.show{display:block}
-/* ปุ่ม Home ลอยมุมขวาบน */
-.home-btn{
-  position:fixed;
-  top:25px;
-  right:25px;
-  padding:10px 20px;
-  border-radius:30px;
-  text-decoration:none;
-  font-weight:600;
-  font-size:14px;
-  background:#000;              /* สีดำตอนปกติ */
-  color:white;
-  backdrop-filter:blur(10px);
-  box-shadow:0 10px 30px rgba(0,0,0,0.4);
-  transition:all 0.3s ease;
-  z-index:9999;
-}
-
-.home-btn:hover{
-  background:#555;              /* สีเทาตอน hover */
-  transform:translateY(-3px);
-  box-shadow:0 15px 40px rgba(0,0,0,0.6);
-}
-
-
 </style>
 </head>
 
 <body>
-
-<div class="wrapper">
 
 <a href="index.html" class="home-btn">🏠 Home</a>
 
@@ -172,31 +184,30 @@ button:hover{
 
 <div class="buttons">
 
-<button class="scientific">sin</button>
-<button class="scientific">cos</button>
-<button class="scientific">tan</button>
-<button class="scientific">√</button>
+<button class="scientific">sin(</button>
+<button class="scientific">cos(</button>
+<button class="scientific">tan(</button>
+<button class="scientific">√(</button>
 
-<button class="scientific">log</button>
-<button class="scientific">x²</button>
+<button class="scientific">log(</button>
 <button class="scientific">^</button>
 <button class="scientific">π</button>
-
 <button class="delete">⌫</button>
+
 <button>(</button>
 <button>)</button>
 <button class="operator">÷</button>
+<button class="operator">×</button>
 
-<button>7</button><button>8</button><button>9</button><button class="operator">×</button>
-<button>4</button><button>5</button><button>6</button><button class="operator">−</button>
-<button>1</button><button>2</button><button>3</button><button class="operator">+</button>
-<button>0</button><button>.</button><button class="equal">=</button>
-
-</div>
-
-<button class="mode" id="toggleMode">โหมดวิทยาศาสตร์</button>
+<button>7</button><button>8</button><button>9</button><button class="operator">−</button>
+<button>4</button><button>5</button><button>6</button><button class="operator">+</button>
+<button>1</button><button>2</button><button>3</button><button class="equal">=</button>
+<button>0</button><button>.</button>
 
 </div>
+
+<button class="mode" id="toggleMode">🔬 โหมดวิทยาศาสตร์</button>
+
 </div>
 
 <div class="popup" id="popup">สูตรไม่ถูกต้อง</div>
@@ -209,7 +220,9 @@ const toggleBtn=document.getElementById("toggleMode");
 const sciButtons=document.querySelectorAll(".scientific");
 
 toggleBtn.addEventListener("click",()=>{
-  sciButtons.forEach(btn=>btn.classList.toggle("show"));
+  sciButtons.forEach(btn=>{
+    btn.style.display = btn.style.display === "none" ? "block" : "none";
+  });
 });
 
 function convertExpression(expr){
@@ -218,12 +231,11 @@ function convertExpression(expr){
     .replace(/×/g,"*")
     .replace(/−/g,"-")
     .replace(/π/g,"Math.PI")
-    .replace(/√/g,"Math.sqrt")
-    .replace(/sin/g,"Math.sin")
-    .replace(/cos/g,"Math.cos")
-    .replace(/tan/g,"Math.tan")
-    .replace(/log/g,"Math.log10")
-    .replace(/x²/g,"**2")
+    .replace(/√\(/g,"Math.sqrt(")
+    .replace(/sin\(/g,"Math.sin(")
+    .replace(/cos\(/g,"Math.cos(")
+    .replace(/tan\(/g,"Math.tan(")
+    .replace(/log\(/g,"Math.log10(")
     .replace(/\^/g,"**");
 }
 
